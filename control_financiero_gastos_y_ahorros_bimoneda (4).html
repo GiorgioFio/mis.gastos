@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Financiero Personal ARS/USD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        .glass-card { background: rgba(30, 41, 59, 0.65); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        /* Set font-size to 16px on mobile inputs to prevent iOS automatic zoom on focus */
+        .glass-input { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); font-size: 16px; }
+        @media (min-width: 640px) {
+            .glass-input { font-size: 0.875rem; }
+        }
+        .glass-input:focus { border-color: #10b981; outline: none; }
+        .touch-action-manipulation { touch-action: manipulation; }
+    </style>
+</head>
+<body class="min-h-screen md:h-full flex flex-col md:flex-row overflow-x-hidden md:overflow-hidden bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950 pb-20 md:pb-0">
+
+    <aside class="w-full md:w-64 bg-slate-900/90 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col justify-between p-3 md:p-5 z-20 shrink-0">
+        <div>
+            <!-- App Logo Header -->
+            <div class="flex items-center justify-between md:justify-start gap-3 mb-2 md:mb-6 px-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-bold text-xl shadow-lg shadow-emerald-500/20">
+                        <i class="fa-solid font-black fa-wallet"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-base tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">MiDinero AR/US</h1>
+                        <p class="text-xs text-emerald-400 font-medium">Bimoneda & Presupuestos</p>
+                    </div>
+                </div>
+                <!-- Quick Dollar Rate Tag for Mobile -->
+                <button onclick="openRateModal()" class="md:hidden glass-card px-2.5 py-1 rounded-xl text-xs font-semibold text-emerald-400 border border-emerald-500/20 flex items-center gap-1 active:scale-95 transition-transform">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                    <span id="mobile-top-usd-rate">1250</span>
+                </button>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <nav class="flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible pb-2 md:pb-0 custom-scrollbar -mx-3 px-3 md:mx-0 md:px-0">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn active flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-semibold transition-all w-full text-left whitespace-nowrap bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 touch-action-manipulation">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>Dashboard & Gastos</span>
+                </button>
+                <button onclick="switchTab('savings')" id="nav-savings" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all w-full text-left whitespace-nowrap border border-transparent touch-action-manipulation">
+                    <i class="fa-solid fa-piggy-bank w-5 text-center text-amber-400"></i>
+                    <span>Ahorros (ARS / USD)</span>
+                </button>
+                <button onclick="switchTab('fixed-expenses')" id="nav-fixed-expenses" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all w-full text-left whitespace-nowrap border border-transparent touch-action-manipulation">
+                    <i class="fa-solid fa-calendar-check w-5 text-center text-rose-400"></i>
+                    <span>Gastos Fijos & Venc.</span>
+                </button>
+                <button onclick="switchTab('budgets')" id="nav-budgets" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all w-full text-left whitespace-nowrap border border-transparent touch-action-manipulation">
+                    <i class="fa-solid fa-bullseye w-5 text-center text-teal-400"></i>
+                    <span>Presupuestos</span>
+                </button>
+                <button onclick="switchTab('installments')" id="nav-installments" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all w-full text-left whitespace-nowrap border border-transparent touch-action-manipulation">
+                    <i class="fa-solid fa-credit-card w-5 text-center text-indigo-400"></i>
+                    <span>Tarjetas & Cuotas</span>
+                </button>
+                <button onclick="switchTab('analytics')" id="nav-analytics" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all w-full text-left whitespace-nowrap border border-transparent touch-action-manipulation">
+                    <i class="fa-solid fa-chart-line w-5 text-center text-cyan-400"></i>
+                    <span>Gráficos & Conversor</span>
+                </button>
+                <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs md:text-sm font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-all w-full text-left whitespace-nowrap border border-transparent touch-action-manipulation">
+                    <i class="fa-solid fa-sliders w-5 text-center text-amber-500"></i>
+                    <span>Regla 50/30/20 & Datos</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Dollar Rate Card -->
+        <div class="hidden md:block glass-card p-3 rounded-2xl border border-slate-800 mt-4">
+            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+                <span class="font-medium"><i class="fa-solid fa-dollar-sign text-emerald-400"></i> Cotización Referencia</span>
+                <button onclick="openRateModal()" class="text-xs text-emerald-400 hover:underline"><i class="fa-solid fa-pen"></i> Editar</button>
+            </div>
+            <div class="flex items-baseline justify-between">
+                <span class="text-xs text-slate-400">1 USD =</span>
+                <span class="text-sm font-bold text-emerald-400" id="sidebar-usd-rate">$1,250 ARS</span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-full overflow-y-auto custom-scrollbar p-3 sm:p-5 md:p-8 bg-slate-950 relative">
+                    <input type="month" id="global-month-picker" onchange="handleMonthChange(this.value)" class="bg-transparent text-white text-xs border-none focus:outline-none cursor-pointer font-bold">
+                    <button onclick="clearMonthFilter()" id="btn-clear-month" title="Ver todos los meses" class="hidden text-slate-400 hover:text-white ml-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="glass-card px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border border-slate-800 text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>1 USD ≈ $<span id="header-usd-rate">1250</span> ARS</span>
+                </div>
+                <button onclick="openTransactionModal()" class="flex-1 sm:flex-initial bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Nuevo Movimiento</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Notification Toast Container -->
+        <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+
+            <!-- Summary Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- ARS Balance -->
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Balance Pesos (ARS)</p>
+                            <h3 class="text-2xl font-extrabold text-white mt-1" id="balance-ars">$ 0</h3>
+                        </div>
+                        <span class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 text-lg"><i class="fa-solid font-bold fa-peso-sign"></i></span>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center text-xs text-slate-400 pt-3 border-t border-slate-800/80">
+                        <span>Ingresos: <strong class="text-emerald-400" id="inc-ars">$0</strong></span>
+                        <span>Gastos: <strong class="text-rose-400" id="exp-ars">$0</strong></span>
+                    </div>
+                </div>
+
+                <!-- USD Balance -->
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-amber-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Balance Dólares (USD)</p>
+                            <h3 class="text-2xl font-extrabold text-white mt-1" id="balance-usd">US$ 0</h3>
+                        </div>
+                        <span class="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 text-lg"><i class="fa-solid fa-dollar-sign"></i></span>
+                    </div>
+                    <div class="mt-4 flex justify-between items-center text-xs text-slate-400 pt-3 border-t border-slate-800/80">
+                        <span>Ingresos: <strong class="text-emerald-400" id="inc-usd">US$ 0</strong></span>
+                        <span>Gastos: <strong class="text-rose-400" id="exp-usd">US$ 0</strong></span>
+                    </div>
+                </div>
+
+                <!-- Total Net Worth -->
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-indigo-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Patrimonio Total Est.</p>
+                            <h3 class="text-2xl font-extrabold text-white mt-1" id="total-net-worth">$ 0 ARS</h3>
+                        </div>
+                        <span class="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 text-lg"><i class="fa-solid fa-scale-balanced"></i></span>
+                    </div>
+                    <p class="mt-4 text-xs text-slate-400 pt-3 border-t border-slate-800/80">
+                        Consolidado al cambio actual (descontando gastos/viajes planificados)
+                    </p>
+                </div>
+
+                <!-- Health / Savings Ratio Indicator -->
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-cyan-500 relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Tasa de Ahorro</p>
+                            <h3 class="text-2xl font-extrabold text-cyan-400 mt-1" id="savings-ratio-text">0%</h3>
+                        </div>
+                        <span class="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 text-lg"><i class="fa-solid fa-heart-pulse"></i></span>
+                    </div>
+                    <p class="mt-4 text-xs text-slate-400 pt-3 border-t border-slate-800/80" id="savings-ratio-sub">
+                        Recomendado: Guardar al menos 20%
+                    </p>
+                </div>
+            </div>
+
+            <!-- Transaction Table & Filters -->
+            <div class="glass-card p-5 rounded-2xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Movimientos</h3>
+                        <p class="text-xs text-slate-400">Listado detallado de tus ingresos y gastos</p>
+                    </div>
+                    
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                        <!-- Search Box -->
+                        <div class="relative flex-1 md:w-40">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+                            <input type="text" id="search-tx" oninput="renderTransactions()" placeholder="Buscar..." class="w-full glass-input pl-8 pr-3 py-1.5 rounded-xl text-xs text-white">
+                        </div>
+                        <!-- Currency Filter -->
+                        <select id="filter-currency" onchange="renderTransactions()" class="glass-input px-3 py-1.5 rounded-xl text-xs text-slate-200">
+                            <option value="ALL">Todas las divisas</option>
+                            <option value="ARS">Solo ARS ($)</option>
+                            <option value="USD">Solo USD (US$)</option>
+                        </select>
+                        <!-- Type Filter -->
+                        <select id="filter-type" onchange="renderTransactions()" class="glass-input px-3 py-1.5 rounded-xl text-xs text-slate-200">
+                            <option value="ALL">Todos los tipos</option>
+                            <option value="GASTO">Gastos</option>
+                            <option value="INGRESO">Ingresos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="text-xs uppercase bg-slate-900/60 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="px-4 py-3">Fecha</th>
+                                <th class="px-4 py-3">Detalle / Categoría</th>
+                                <th class="px-4 py-3">Método</th>
+                                <th class="px-4 py-3 text-right">Monto</th>
+                                <th class="px-4 py-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-list" class="divide-y divide-slate-800/60">
+                            <!-- JS Injected -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="no-transactions" class="hidden py-10 text-center text-slate-500">
+                    <i class="fa-solid fa-receipt text-3xl mb-2"></i>
+                    <p class="text-sm">No hay movimientos registrados para este filtro.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: AHORROS & INVERSIONES ================= -->
+        <section id="tab-savings" class="tab-content hidden space-y-6">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 glass-card p-5 rounded-2xl">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-piggy-bank text-amber-400"></i> Alcancías & Metas de Ahorro
+                    </h3>
+                    <p class="text-xs text-slate-400">Reserva dinero en ARS y USD y calcula tu disponible neto descontando viajes o gastos futuros</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="openSavingsGoalModal()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-amber-500/20 flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Nueva Alcancía
+                    </button>
+                    <button onclick="openPlannedExpenseModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-sky-500/20 flex items-center gap-2">
+                        <i class="fa-solid fa-plane text-slate-950"></i> Planificar Gasto / Viaje
+                    </button>
+                </div>
+            </div>
+
+            <!-- Savings Totals & Deductions Banner (ARS & USD) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Balance & Subtraction ARS -->
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500 space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold text-xs">ARS</span>
+                            <h4 class="font-bold text-white text-sm">Resumen de Ahorros en Pesos ($)</h4>
+                        </div>
+                        <span class="text-xs text-slate-400">Moneda Local</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block">Ahorro Bruto</span>
+                            <span class="text-sm font-bold text-emerald-400" id="total-savings-ars">$ 0</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-rose-400 uppercase font-semibold block">(-) Gastos/Viajes</span>
+                            <span class="text-sm font-bold text-rose-400" id="planned-savings-ars">$ 0</span>
+                        </div>
+                        <div class="bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/30">
+                            <span class="text-[10px] text-emerald-300 uppercase font-extrabold block">(=) Disponible Real</span>
+                            <span class="text-sm font-extrabold text-white" id="net-savings-ars">$ 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Balance & Subtraction USD -->
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-amber-500 space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-800/80 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-xs">USD</span>
+                            <h4 class="font-bold text-white text-sm">Resumen de Ahorros en Dólares (US$)</h4>
+                        </div>
+                        <span class="text-xs text-slate-400">Divisa Extranjera</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold block">Ahorro Bruto</span>
+                            <span class="text-sm font-bold text-amber-400" id="total-savings-usd">US$ 0</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-rose-400 uppercase font-semibold block">(-) Gastos/Viajes</span>
+                            <span class="text-sm font-bold text-rose-400" id="planned-savings-usd">US$ 0</span>
+                        </div>
+                        <div class="bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/30">
+                            <span class="text-[10px] text-amber-300 uppercase font-extrabold block">(=) Disponible Real</span>
+                            <span class="text-sm font-extrabold text-white" id="net-savings-usd">US$ 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planned Expenses / Trips Section -->
+            <div class="glass-card p-5 rounded-2xl">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h4 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-plane-departure text-sky-400"></i> Gastos Planificados / Compromisos Futuros (Viajes, Compras, etc.)
+                        </h4>
+                        <p class="text-xs text-slate-400">Escribe aquí los costos proyectados para ver tu ahorro neto disponible en la resta superior</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="text-xs uppercase bg-slate-900/60 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="px-4 py-2.5">Concepto / Evento</th>
+                                <th class="px-4 py-2.5">Moneda</th>
+                                <th class="px-4 py-2.5 text-right">Monto Estimado</th>
+                                <th class="px-4 py-2.5 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="planned-expenses-list" class="divide-y divide-slate-800">
+                            <!-- JS Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <h4 class="text-base font-bold text-white pt-2">Tus Alcancías y Fuentes de Ahorro</h4>
+            <div id="savings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- JS Injected -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: GASTOS FIJOS & VENCIMIENTOS ================= -->
+        <section id="tab-fixed-expenses" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 glass-card p-5 rounded-2xl">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check text-rose-400"></i> Gastos Fijos & Vencimientos Mensuales
+                    </h3>
+                    <p class="text-xs text-slate-400">Lleva la cuenta de Alquiler, Expensas, Servicios y suscripciones fijas</p>
+                </div>
+                <button onclick="openFixedExpenseModal()" class="bg-rose-500 hover:bg-rose-400 text-white font-bold px-4 py-2 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-rose-500/20 flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Registrar Gasto Fijo
+                </button>
+            </div>
+
+            <!-- Fixed Summary -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card p-4 rounded-2xl border-l-4 border-l-rose-500">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Total Gastos Fijos</span>
+                    <h4 class="text-xl font-extrabold text-white mt-1" id="fixed-total-ars">$ 0 ARS</h4>
+                </div>
+                <div class="glass-card p-4 rounded-2xl border-l-4 border-l-emerald-500">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Total Pagado</span>
+                    <h4 class="text-xl font-extrabold text-emerald-400 mt-1" id="fixed-paid-ars">$ 0 ARS</h4>
+                </div>
+                <div class="glass-card p-4 rounded-2xl border-l-4 border-l-amber-500">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Pendiente por Pagar</span>
+                    <h4 class="text-xl font-extrabold text-amber-400 mt-1" id="fixed-pending-ars">$ 0 ARS</h4>
+                </div>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="text-xs uppercase bg-slate-900/60 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="px-4 py-3">Servicio / Concepto</th>
+                                <th class="px-4 py-3">Vencimiento</th>
+                                <th class="px-4 py-3">Monto Est.</th>
+                                <th class="px-4 py-3 text-center">Estado</th>
+                                <th class="px-4 py-3 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fixed-expenses-list" class="divide-y divide-slate-800">
+                            <!-- JS Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: PRESUPUESTOS POR CATEGORÍA ================= -->
+        <section id="tab-budgets" class="tab-content hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 glass-card p-5 rounded-2xl">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bullseye text-teal-400"></i> Presupuestos Limite por Categoría
+                    </h3>
+                    <p class="text-xs text-slate-400">Define topes de gastos mensuales para controlar consumos impulsivos</p>
+                </div>
+                <button onclick="openBudgetModal()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-teal-500/20 flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Fijar Límite
+                </button>
+            </div>
+
+            <div id="budgets-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- JS Injected -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: TARJETAS & CUOTAS ================= -->
+        <section id="tab-installments" class="tab-content hidden space-y-6">
+            
+            <div class="glass-card p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-credit-card text-indigo-400"></i> Compras en Cuotas Fijas
+                    </h3>
+                    <p class="text-xs text-slate-400">Lleva el seguimiento exacto de tus consumos con tarjeta</p>
+                </div>
+                <button onclick="openInstallmentModal()" class="bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-4 py-2 rounded-xl text-xs md:text-sm transition-all shadow-lg shadow-indigo-500/20 flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> Nueva Compra en Cuotas
+                </button>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border-l-4 border-l-indigo-500 flex justify-between items-center">
+                <div>
+                    <p class="text-xs uppercase font-bold text-slate-400">Compromiso Total Mensual en Cuotas</p>
+                    <h4 class="text-2xl font-extrabold text-indigo-400 mt-1" id="total-monthly-installments">$ 0 ARS</h4>
+                </div>
+                <span class="text-xs text-slate-400 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">Calculado para el resumen actual</span>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead class="text-xs uppercase bg-slate-900/60 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="px-4 py-3">Concepto</th>
+                                <th class="px-4 py-3">Tarjeta</th>
+                                <th class="px-4 py-3">Progreso Cuotas</th>
+                                <th class="px-4 py-3">Monto Mensual</th>
+                                <th class="px-4 py-3 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="installments-list" class="divide-y divide-slate-800">
+                            <!-- JS Injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 6: ESTADÍSTICAS & CONVERSOR ================= -->
+        <section id="tab-analytics" class="tab-content hidden space-y-6">
+            
+            <!-- Currency Calculator Widget -->
+            <div class="glass-card p-5 rounded-2xl border border-emerald-500/30">
+                <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-emerald-400"></i> Conversor / Calculadora de Divisas
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Monto en Dólares (USD)</label>
+                        <input type="number" id="calc-usd" value="100" oninput="calcConvert('USD')" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Tipo de Cambio ($ / USD)</label>
+                        <input type="number" id="calc-rate" value="1250" oninput="calcConvert('RATE')" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Equivalente en Pesos (ARS)</label>
+                        <input type="number" id="calc-ars" value="125000" oninput="calcConvert('ARS')" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-emerald-400 font-bold">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Doughnut Chart -->
+                <div class="glass-card p-5 rounded-2xl flex flex-col justify-between">
+                    <h3 class="text-base font-bold text-white mb-4">Distribución de Gastos (ARS)</h3>
+                    <div class="relative w-full h-64 flex items-center justify-center">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart -->
+                <div class="glass-card p-5 rounded-2xl flex flex-col justify-between">
+                    <h3 class="text-base font-bold text-white mb-4">Ingresos vs Gastos</h3>
+                    <div class="relative w-full h-64 flex items-center justify-center">
+                        <canvas id="balanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 7: HERRAMIENTAS & DATOS ================= -->
+        <section id="tab-tools" class="tab-content hidden space-y-6">
+            
+            <!-- 50/30/20 Calculator -->
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="mb-5">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-amber-400"></i> Calculadora Regla de Ahorro 50/30/20
+                    </h3>
+                    <p class="text-xs text-slate-400">Estrategia recomendada para organizar tus ingresos mensuales netos</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Ingresos Netos Estimados (ARS)</label>
+                        <input type="number" id="rule-income-ars" value="850000" oninput="calculate503020()" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="flex justify-between text-xs font-bold text-emerald-400 mb-1">
+                            <span>50% Necesidades Básicas</span>
+                            <span id="rule-50-val">$ 425,000</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Alquiler, expensas, comida, transporte y servicios.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="flex justify-between text-xs font-bold text-indigo-400 mb-1">
+                            <span>30% Estilo de Vida / Deseos</span>
+                            <span id="rule-30-val">$ 255,000</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Salidas, hobbies, viajes, compras personales.</p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
+                        <div class="flex justify-between text-xs font-bold text-amber-400 mb-1">
+                            <span>20% Ahorro / Inversión</span>
+                            <span id="rule-20-val">$ 170,000</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Comprar USD, Fondo de Emergencia o Inversiones.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Import / Export & Backup -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-indigo-500">
+                    <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-database text-indigo-400"></i> Copia de Seguridad & Datos
+                    </h4>
+                    <p class="text-xs text-slate-400 mb-4">Tus registros están resguardados localmente en tu dispositivo. Puedes exportarlos en formato JSON.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportData()" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-xl text-slate-200 border border-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-download text-emerald-400"></i> Exportar Copia
+                        </button>
+                        <label class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-2 rounded-xl text-slate-200 border border-slate-700 cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-upload text-indigo-400"></i> Importar Datos
+                            <input type="file" id="import-file" accept=".json" onchange="importData(event)" class="hidden">
+                        </label>
+                        <button onclick="clearAllData()" class="bg-rose-500/10 hover:bg-rose-500/20 text-xs px-3 py-2 rounded-xl text-rose-400 border border-rose-500/30">
+                            <i class="fa-solid fa-trash"></i> Reiniciar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500">
+                    <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-emerald-400"></i> Buenas Prácticas
+                    </h4>
+                    <ul class="text-xs text-slate-300 space-y-2 list-disc pl-4">
+                        <li><strong>Revisión semanal:</strong> Registra tus gastos menores diariamente para no perder precisión.</li>
+                        <li><strong>Dólar Colchón / Inversión:</strong> Manten tu fondo de emergencia remunerado o en divisas duras.</li>
+                        <li><strong>Atención a las Cuotas:</strong> No comprometas más del 30% de tus ingresos fijos futuros en cuotas con tarjeta.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Transaction Modal -->
+    <div id="modal-transaction" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Nuevo Movimiento</h3>
+                <button onclick="closeModal('modal-transaction')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form id="form-transaction" onsubmit="saveTransaction(event)" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Tipo</label>
+                        <select id="tx-type" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                            <option value="GASTO">Gasto (-)</option>
+                            <option value="INGRESO">Ingreso (+)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Moneda</label>
+                        <select id="tx-currency" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                            <option value="ARS">Pesos ($ ARS)</option>
+                            <option value="USD">Dólares (US$ USD)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Monto</label>
+                    <input type="number" step="0.01" id="tx-amount" required placeholder="0.00" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Concepto / Detalle</label>
+                    <input type="text" id="tx-description" required placeholder="Ej. Supermercado, Alquiler, Freelance..." class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Categoría</label>
+                        <select id="tx-category" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                            <option value="Alimentación">Alimentación</option>
+                            <option value="Vivienda y Servicios">Vivienda y Servicios</option>
+                            <option value="Transporte">Transporte</option>
+                            <option value="Salud y Deportes">Salud y Deportes</option>
+                            <option value="Entretenimiento">Entretenimiento</option>
+                            <option value="Trabajo / Sueldo">Trabajo / Sueldo</option>
+                            <option value="Varios">Varios</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Método de Pago</label>
+                        <select id="tx-method" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                            <option value="Mercado Pago">Mercado Pago</option>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta de Débito">Tarjeta de Débito</option>
+                            <option value="Transferencia">Transferencia</option>
+                            <option value="Cueva / Crypto">Cueva / Crypto</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Fecha</label>
+                    <input type="date" id="tx-date" required class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Savings Goal Modal -->
+    <div id="modal-savings-goal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Nueva Alcancía</h3>
+                <button onclick="closeModal('modal-savings-goal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-savings-goal" onsubmit="saveSavingsGoal(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Nombre del Ahorro</label>
+                    <input type="text" id="goal-name" required placeholder="Ej. Fondo Emergencia, Vacaciones, Dólares Colchón" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Divisa</label>
+                        <select id="goal-currency" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                            <option value="USD">Dólares (USD)</option>
+                            <option value="ARS">Pesos (ARS)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Monto Actual</label>
+                        <input type="number" step="0.01" id="goal-current" required placeholder="0.00" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Meta Objetivo (Opcional)</label>
+                    <input type="number" step="0.01" id="goal-target" placeholder="Ej. 1000" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-savings-goal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Crear Alcancía</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div id="modal-savings-deposit" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Aportar / Retirar Ahorro</h3>
+                <button onclick="closeModal('modal-savings-deposit')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-savings-deposit" onsubmit="processSavingsDeposit(event)" class="space-y-4">
+                <input type="hidden" id="deposit-goal-id">
+                
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Acción</label>
+                    <select id="deposit-action" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                        <option value="ADD">Aportar (+) Sumar a alcancía</option>
+                        <option value="SUB">Retirar (-) Usar dinero de alcancía</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Monto</label>
+                    <input type="number" step="0.01" id="deposit-amount" required placeholder="0.00" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-savings-deposit')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950">Confirmar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Fixed Expense Modal -->
+    <div id="modal-fixed-expense" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Nuevo Gasto Fijo</h3>
+                <button onclick="closeModal('modal-fixed-expense')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-fixed-expense" onsubmit="saveFixedExpense(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Servicio / Concepto</label>
+                    <input type="text" id="fx-name" required placeholder="Ej. Alquiler, Luz, Telecom, Prepaga" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Día Vencimiento del Mes</label>
+                        <input type="number" id="fx-day" min="1" max="31" value="10" required class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Monto ($ ARS)</label>
+                        <input type="number" step="0.01" id="fx-amount" required placeholder="0.00" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-fixed-expense')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white">Guardar Gasto Fijo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Category Budget Modal -->
+    <div id="modal-budget" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Presupuesto por Categoría</h3>
+                <button onclick="closeModal('modal-budget')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-budget" onsubmit="saveCategoryBudget(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Categoría</label>
+                    <select id="bg-category" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                        <option value="Alimentación">Alimentación</option>
+                        <option value="Vivienda y Servicios">Vivienda y Servicios</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Salud y Deportes">Salud y Deportes</option>
+                        <option value="Entretenimiento">Entretenimiento</option>
+                        <option value="Varios">Varios</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Límite Mensual en ARS ($)</label>
+                    <input type="number" step="0.01" id="bg-limit" required placeholder="Ej. 150000" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-budget')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-teal-500 hover:bg-teal-400 text-slate-950">Fijar Presupuesto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Installment Purchase Modal -->
+    <div id="modal-installment" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Nueva Compra en Cuotas</h3>
+                <button onclick="closeModal('modal-installment')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-installment" onsubmit="saveInstallment(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Concepto / Producto</label>
+                    <input type="text" id="inst-description" required placeholder="Ej. Zapatillas, Electrodoméstico..." class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Tarjeta / Entidad</label>
+                    <input type="text" id="inst-card" required placeholder="Ej. Visa Santander, Mastercard BBVA" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Valor Cuota Mensual ($)</label>
+                        <input type="number" step="0.01" id="inst-monthly" required placeholder="0.00" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Total de Cuotas</label>
+                        <input type="number" id="inst-total" required placeholder="12" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Cuota Actual Pagada</label>
+                    <input type="number" id="inst-current" value="1" required placeholder="1" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-installment')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-500 hover:bg-indigo-400 text-white">Guardar Cuota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Dollar Rate Modal -->
+    <div id="modal-rate" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-xs rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-sm font-bold text-white">Cotización Referencia USD</h3>
+                <button onclick="closeModal('modal-rate')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">1 USD en ARS ($)</label>
+                    <input type="number" id="input-usd-rate" value="1250" class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+                </div>
+                <button onclick="saveDollarRate()" class="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs">Actualizar Cotización</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Planned Expense / Trip Modal -->
+    <div id="modal-planned-expense" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-md rounded-2xl p-6 border border-slate-700 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white">Nuevo Gasto Planificado / Viaje</h3>
+                <button onclick="closeModal('modal-planned-expense')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="form-planned-expense" onsubmit="savePlannedExpense(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Concepto / Destino / Evento</label>
+                    <input type="text" id="planned-name" required placeholder="Ej. Viaje Bariloche - Pasajes, Reserva Hotel, etc." class="w-full glass-input px-3 py-2 rounded-xl text-sm text-white">
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800/90 md:hidden z-40 flex items-center justify-around px-1 py-1.5 text-[10px] text-slate-400">
+        <button onclick="switchTab('dashboard')" id="mobile-nav-dashboard" class="flex flex-col items-center gap-1 p-2 text-emerald-400 font-semibold touch-action-manipulation">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+            <span>Gastos</span>
+        </button>
+        <button onclick="switchTab('savings')" id="mobile-nav-savings" class="flex flex-col items-center gap-1 p-2 hover:text-slate-200 touch-action-manipulation">
+            <i class="fa-solid fa-piggy-bank text-lg text-amber-400"></i>
+            <span>Ahorros</span>
+        </button>
+        <!-- Center Action Button -->
+        <button onclick="openTransactionModal()" class="-mt-6 w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-bold shadow-lg shadow-emerald-500/30 flex items-center justify-center text-xl touch-action-manipulation active:scale-95 transition-transform">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+        <button onclick="switchTab('fixed-expenses')" id="mobile-nav-fixed-expenses" class="flex flex-col items-center gap-1 p-2 hover:text-slate-200 touch-action-manipulation">
+            <i class="fa-solid fa-calendar-check text-lg text-rose-400"></i>
+            <span>Fijos</span>
+        </button>
+        <button onclick="switchTab('analytics')" id="mobile-nav-analytics" class="flex flex-col items-center gap-1 p-2 hover:text-slate-200 touch-action-manipulation">
+            <i class="fa-solid fa-chart-line text-lg text-cyan-400"></i>
+            <span>Gráficos</span>
+        </button>
+    </nav>
+
+    <script>
+        const STORAGE_KEY = 'midinero_app_state_v2';
+
+        // Selected month filter (YYYY-MM)
+        let selectedMonth = new Date().toISOString().slice(0, 7);
+
+        // Core Application State
+        let state = {
+            usdRate: 1250,
+            transactions: [
+                { id: '1', type: 'INGRESO', currency: 'ARS', amount: 850000, description: 'Sueldo Principal', category: 'Trabajo / Sueldo', method: 'Transferencia', date: new Date().toISOString().split('T')[0] },
+                { id: '2', type: 'GASTO', currency: 'ARS', amount: 120000, description: 'Compras Supermercado', category: 'Alimentación', method: 'Mercado Pago', date: new Date().toISOString().split('T')[0] },
+                { id: '3', type: 'GASTO', currency: 'USD', amount: 15, description: 'Servicios Streaming', category: 'Entretenimiento', method: 'Tarjeta de Débito', date: new Date().toISOString().split('T')[0] },
+                { id: '4', type: 'INGRESO', currency: 'USD', amount: 300, description: 'Proyecto Freelance', category: 'Trabajo / Sueldo', method: 'Cueva / Crypto', date: new Date().toISOString().split('T')[0] }
+            ],
+            savings: [
+                { id: 's1', name: 'Fondo de Emergencia', currency: 'ARS', current: 350000, target: 1000000 },
+                { id: 's2', name: 'Dólar Colchón / Resguardo', currency: 'USD', current: 1500, target: 5000 },
+                { id: 's3', name: 'Viaje Vacaciones', currency: 'USD', current: 400, target: 1200 }
+            ],
+            plannedExpenses: [
+                { id: 'p1', name: 'Pasajes y Hotel - Viaje a Brasil', currency: 'USD', amount: 600 },
+                { id: 'p2', name: 'Mantenimiento / Service Auto', currency: 'ARS', amount: 120000 }
+            ],
+            fixedExpenses: [
+                { id: 'fx1', name: 'Alquiler y Expensas', day: 5, amount: 250000, paid: true },
+                { id: 'fx2', name: 'Luz y Gas', day: 15, amount: 28000, paid: false },
+                { id: 'fx3', name: 'Internet + Móvil', day: 18, amount: 22000, paid: false }
+            ],
+            budgets: [
+                { id: 'b1', category: 'Alimentación', limit: 200000 },
+                { id: 'b2', category: 'Entretenimiento', limit: 80000 }
+            ],
+            installments: [
+                { id: 'i1', description: 'Zapatillas Deportivas', card: 'Visa Santander', monthly: 22000, total: 6, current: 2 },
+                { id: 'i2', description: 'Celular Smartphone', card: 'Mastercard BBVA', monthly: 45000, total: 12, current: 5 }
+            ]
+        };
+
+        let categoryChartInstance = null;
+        let balanceChartInstance = null;
+
+        function handleMonthChange(val) {
+            selectedMonth = val;
+            const clearBtn = document.getElementById('btn-clear-month');
+            if (val) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderAll();
+        }
+
+        function clearMonthFilter() {
+            selectedMonth = '';
+            document.getElementById('global-month-picker').value = '';
+            document.getElementById('btn-clear-month').classList.add('hidden');
+            renderAll();
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    state = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("No state loaded", e);
+            }
+            document.getElementById('global-month-picker').value = selectedMonth;
+            if (selectedMonth) {
+                document.getElementById('btn-clear-month').classList.remove('hidden');
+            }
+            updateRateUI();
+            renderAll();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error("State save error", e);
+            }
+            renderAll();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
+                btn.classList.add('text-slate-400', 'border-transparent');
+            });
+
+            // Highlight mobile bottom navigation buttons
+            ['dashboard', 'savings', 'fixed-expenses', 'analytics'].forEach(mId => {
+                const mobBtn = document.getElementById(`mobile-nav-${mId}`);
+                if (mobBtn) {
+                    if (mId === tabId) {
+                        mobBtn.classList.add('text-emerald-400', 'font-bold');
+                        mobBtn.classList.remove('text-slate-400');
+                    } else {
+                        mobBtn.classList.remove('text-emerald-400', 'font-bold');
+                        mobBtn.classList.add('text-slate-400');
+                    }
+                }
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
+                activeNav.classList.remove('text-slate-400', 'border-transparent');
+            }
+
+            const titles = {
+                dashboard: ['Dashboard Financiero', 'Control bimoneda de ingresos, gastos y metas'],
+                savings: ['Alcancías & Metas de Ahorro', 'Organiza tus reservas en Pesos y Dólares'],
+                'fixed-expenses': ['Gastos Fijos & Vencimientos', 'Controla compromisos del mes y fechas límite'],
+                budgets: ['Presupuestos por Categoría', 'Fija límites para evitar gastar de más'],
+                installments: ['Tarjetas & Cuotas', 'Seguimiento de compras financiadas'],
+                analytics: ['Estadísticas & Conversor', 'Análisis gráfico y calculadora de divisas'],
+                tools: ['Regla 50/30/20 & Datos', 'Herramientas financieras y copias de seguridad']
+            };
+
+            if (titles[tabId]) {
+                document.getElementById('page-title').innerText = titles[tabId][0];
+                document.getElementById('page-subtitle').innerText = titles[tabId][1];
+            }
+
+            if (tabId === 'analytics') {
+                setTimeout(renderCharts, 100);
+            }
+        }
+
+        function formatARS(val) {
+            return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(val || 0);
+        }
+
+        function formatUSD(val) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(val || 0);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded-xl text-xs font-bold text-white shadow-xl flex items-center gap-2 transition-all duration-300 transform translate-y-2 pointer-events-auto ${
+                type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'
+            }`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-circle-exclamation'}"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openRateModal() {
+            document.getElementById('input-usd-rate').value = state.usdRate;
+            document.getElementById('modal-rate').classList.remove('hidden');
+        }
+
+        function saveDollarRate() {
+            const val = parseFloat(document.getElementById('input-usd-rate').value);
+            if (val && val > 0) {
+                state.usdRate = val;
+                saveState();
+                updateRateUI();
+                closeModal('modal-rate');
+                showToast("Cotización de referencia actualizada");
+            }
+        }
+
+        function updateRateUI() {
+            document.getElementById('sidebar-usd-rate').innerText = formatARS(state.usdRate);
+            document.getElementById('header-usd-rate').innerText = state.usdRate.toLocaleString();
+            const mobRate = document.getElementById('mobile-top-usd-rate');
+            if (mobRate) mobRate.innerText = state.usdRate.toLocaleString();
+            document.getElementById('calc-rate').value = state.usdRate;
+            calcConvert('USD');
+        }
+
+        function renderAll() {
+            renderSummaryCards();
+            renderTransactions();
+            renderSavings();
+            renderFixedExpenses();
+            renderBudgets();
+            renderInstallments();
+            calculate503020();
+        }
+
+        function renderSummaryCards() {
+            let incARS = 0, expARS = 0;
+            let incUSD = 0, expUSD = 0;
+
+            state.transactions.forEach(t => {
+                // Filter by selected month if set
+                if (selectedMonth && !t.date.startsWith(selectedMonth)) {
+                    return;
+                }
+
+                if (t.currency === 'ARS') {
+                    if (t.type === 'INGRESO') incARS += t.amount;
+                    else expARS += t.amount;
+                } else {
+                    if (t.type === 'INGRESO') incUSD += t.amount;
+                    else expUSD += t.amount;
+                }
+            });
+
+            const balARS = incARS - expARS;
+            const balUSD = incUSD - expUSD;
+
+            document.getElementById('inc-ars').innerText = formatARS(incARS);
+            document.getElementById('exp-ars').innerText = formatARS(expARS);
+            document.getElementById('balance-ars').innerText = formatARS(balARS);
+
+            document.getElementById('inc-usd').innerText = formatUSD(incUSD);
+            document.getElementById('exp-usd').innerText = formatUSD(expUSD);
+            document.getElementById('balance-usd').innerText = formatUSD(balUSD);
+
+            let totalSavingsARS = 0;
+            let totalSavingsUSD = 0;
+            state.savings.forEach(s => {
+                if (s.currency === 'ARS') totalSavingsARS += s.current;
+                else totalSavingsUSD += s.current;
+            });
+
+            // Gastos planificados / viajes a descontar
+            let plannedARS = 0;
+            let plannedUSD = 0;
+            (state.plannedExpenses || []).forEach(p => {
+                if (p.currency === 'ARS') plannedARS += p.amount;
+                else plannedUSD += p.amount;
+            });
+
+            // Ahorros netos reales tras restar compromisos/viajes
+            const netSavingsARS = totalSavingsARS - plannedARS;
+            const netSavingsUSD = totalSavingsUSD - plannedUSD;
+
+            // Patrimonio neto total descontando los gastos planificados
+            const netWorthARS = balARS + netSavingsARS + ((balUSD + netSavingsUSD) * state.usdRate);
+            document.getElementById('total-net-worth').innerText = formatARS(netWorthARS);
+
+            // Savings Ratio Calculation
+            const totalIncomeARS = incARS + (incUSD * state.usdRate);
+            const totalSavedARS = totalSavingsARS + (totalSavingsUSD * state.usdRate);
+            const ratio = totalIncomeARS > 0 ? Math.round((totalSavedARS / totalIncomeARS) * 100) : 0;
+            document.getElementById('savings-ratio-text').innerText = `${ratio}%`;
+            document.getElementById('savings-ratio-sub').innerText = ratio >= 20 ? 'Excelente nivel de resguardo' : 'Sugerido: Destinar al menos 20%';
+        }
+
+        function renderTransactions() {
+            const container = document.getElementById('transactions-list');
+            const search = document.getElementById('search-tx').value.toLowerCase();
+            const currFilter = document.getElementById('filter-currency').value;
+            const typeFilter = document.getElementById('filter-type').value;
+            const noTxMsg = document.getElementById('no-transactions');
+
+            const filtered = state.transactions.filter(t => {
+                const matchesMonth = !selectedMonth || t.date.startsWith(selectedMonth);
+                const matchesSearch = t.description.toLowerCase().includes(search) || t.category.toLowerCase().includes(search);
+                const matchesCurr = currFilter === 'ALL' || t.currency === currFilter;
+                const matchesType = typeFilter === 'ALL' || t.type === typeFilter;
+                return matchesMonth && matchesSearch && matchesCurr && matchesType;
+            });
+
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                noTxMsg.classList.remove('hidden');
+                return;
+            } else {
+                noTxMsg.classList.add('hidden');
+            }
+
+            filtered.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/40 transition-colors';
+                
+                const isInc = t.type === 'INGRESO';
+                const formattedAmt = t.currency === 'ARS' ? formatARS(t.amount) : formatUSD(t.amount);
+
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">${t.date}</td>
+                    <td class="px-4 py-3">
+                        <div class="font-semibold text-white">${t.description}</div>
+                        <div class="text-xs text-slate-400">${t.category}</div>
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-400">
+                        <span class="bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700/80">${t.method}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right font-bold whitespace-nowrap ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
+                        ${isInc ? '+' : '-'} ${formattedAmt}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deleteTransaction('${t.id}')" class="text-slate-500 hover:text-rose-400 transition-colors p-1">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        function openTransactionModal() {
+            document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('modal-transaction').classList.remove('hidden');
+        }
+
+        function saveTransaction(e) {
+            e.preventDefault();
+            const newTx = {
+                id: Date.now().toString(),
+                type: document.getElementById('tx-type').value,
+                currency: document.getElementById('tx-currency').value,
+                amount: parseFloat(document.getElementById('tx-amount').value),
+                description: document.getElementById('tx-description').value,
+                category: document.getElementById('tx-category').value,
+                method: document.getElementById('tx-method').value,
+                date: document.getElementById('tx-date').value
+            };
+
+            state.transactions.unshift(newTx);
+            saveState();
+            closeModal('modal-transaction');
+            document.getElementById('form-transaction').reset();
+            showToast("Movimiento guardado con éxito");
+        }
+
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveState();
+            showToast("Movimiento eliminado");
+        }
+
+        function renderSavings() {
+            const grid = document.getElementById('savings-grid');
+            grid.innerHTML = '';
+
+            let totalARS = 0;
+            let totalUSD = 0;
+
+            state.savings.forEach(s => {
+                if (s.currency === 'ARS') totalARS += s.current;
+                else totalUSD += s.current;
+
+                const hasTarget = s.target && s.target > 0;
+                const progress = hasTarget ? Math.min(Math.round((s.current / s.target) * 100), 100) : 0;
+                const formattedCurrent = s.currency === 'ARS' ? formatARS(s.current) : formatUSD(s.current);
+                const formattedTarget = hasTarget ? (s.currency === 'ARS' ? formatARS(s.target) : formatUSD(s.target)) : null;
+
+                const card = document.createElement('div');
+                card.className = `glass-card p-5 rounded-2xl border-t-4 ${s.currency === 'ARS' ? 'border-t-emerald-500' : 'border-t-amber-500'} flex flex-col justify-between`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h4 class="font-bold text-white text-base">${s.name}</h4>
+                            <span class="text-xs px-2 py-0.5 rounded-md font-bold ${s.currency === 'ARS' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}">
+                                ${s.currency}
+                            </span>
+                        </div>
+                        <div class="text-2xl font-extrabold ${s.currency === 'ARS' ? 'text-emerald-400' : 'text-amber-400'} mb-1">
+                            ${formattedCurrent}
+                        </div>
+                        ${hasTarget ? `<p class="text-xs text-slate-400 mb-3">Meta: ${formattedTarget}</p>` : `<p class="text-xs text-slate-500 mb-3">Sin meta fija</p>`}
+
+                        ${hasTarget ? `
+                            <div class="w-full bg-slate-900 rounded-full h-2 mb-2 overflow-hidden border border-slate-800">
+                                <div class="bg-gradient-to-r ${s.currency === 'ARS' ? 'from-emerald-500 to-teal-400' : 'from-amber-500 to-yellow-400'} h-2 rounded-full" style="width: ${progress}%"></div>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-400 mb-4">
+                                <span>Progreso</span>
+                                <span class="font-bold text-white">${progress}%</span>
+                            </div>
+                        ` : '<div class="h-4"></div>'}
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-3 border-t border-slate-800/80">
+                        <button onclick="openDepositModal('${s.id}')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-xs py-2 rounded-xl text-slate-200 font-semibold border border-slate-700 flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-right-left text-amber-400"></i> Aportar / Retirar
+                        </button>
+                        <button onclick="deleteSavingsGoal('${s.id}')" class="p-2 text-slate-500 hover:text-rose-400">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Calculate planned expenses deductions
+            let plannedARS = 0;
+            let plannedUSD = 0;
+            (state.plannedExpenses || []).forEach(p => {
+                if (p.currency === 'ARS') plannedARS += p.amount;
+                else plannedUSD += p.amount;
+            });
+
+            const netARS = totalARS - plannedARS;
+            const netUSD = totalUSD - plannedUSD;
+
+            document.getElementById('total-savings-ars').innerText = formatARS(totalARS);
+            document.getElementById('planned-savings-ars').innerText = formatARS(plannedARS);
+            document.getElementById('net-savings-ars').innerText = formatARS(netARS);
+
+            document.getElementById('total-savings-usd').innerText = formatUSD(totalUSD);
+            document.getElementById('planned-savings-usd').innerText = formatUSD(plannedUSD);
+            document.getElementById('net-savings-usd').innerText = formatUSD(netUSD);
+
+            renderPlannedExpenses();
+        }
+
+        function renderPlannedExpenses() {
+            const list = document.getElementById('planned-expenses-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            const items = state.plannedExpenses || [];
+
+            if (items.length === 0) {
+                list.innerHTML = `<tr><td colspan="4" class="px-4 py-6 text-center text-xs text-slate-500">No hay gastos ni viajes futuros planificados. ¡Haz clic en "Planificar Gasto / Viaje" para agregar uno!</td></tr>`;
+                return;
+            }
+
+            items.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/40 transition-colors';
+                const formattedAmt = p.currency === 'ARS' ? formatARS(p.amount) : formatUSD(p.amount);
+
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-semibold text-white">${p.name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-400">
+                        <span class="px-2 py-0.5 rounded font-bold ${p.currency === 'ARS' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'}">${p.currency}</span>
+                    </td>
+                    <td class="px-4 py-3 text-right font-bold text-rose-400">-${formattedAmt}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deletePlannedExpense('${p.id}')" class="text-slate-500 hover:text-rose-400">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                list.appendChild(tr);
+            });
+        }
+
+        function openPlannedExpenseModal() {
+            document.getElementById('modal-planned-expense').classList.remove('hidden');
+        }
+
+        function savePlannedExpense(e) {
+            e.preventDefault();
+            if (!state.plannedExpenses) state.plannedExpenses = [];
+
+            const newPlanned = {
+                id: 'p_' + Date.now(),
+                name: document.getElementById('planned-name').value,
+                currency: document.getElementById('planned-currency').value,
+                amount: parseFloat(document.getElementById('planned-amount').value) || 0
+            };
+
+            state.plannedExpenses.push(newPlanned);
+            saveState();
+            closeModal('modal-planned-expense');
+            document.getElementById('form-planned-expense').reset();
+            showToast("Planificación de gasto agregada");
+        }
+
+        function deletePlannedExpense(id) {
+            state.plannedExpenses = (state.plannedExpenses || []).filter(p => p.id !== id);
+            saveState();
+            showToast("Gasto planificado eliminado");
+        }
+
+        function openSavingsGoalModal() {
+            document.getElementById('modal-savings-goal').classList.remove('hidden');
+        }
+
+        function saveSavingsGoal(e) {
+            e.preventDefault();
+            const newGoal = {
+                id: 's_' + Date.now(),
+                name: document.getElementById('goal-name').value,
+                currency: document.getElementById('goal-currency').value,
+                current: parseFloat(document.getElementById('goal-current').value) || 0,
+                target: parseFloat(document.getElementById('goal-target').value) || null
+            };
+
+            state.savings.push(newGoal);
+            saveState();
+            closeModal('modal-savings-goal');
+            document.getElementById('form-savings-goal').reset();
+            showToast("Alcancía creada exitosamente");
+        }
+
+        function openDepositModal(savingsId) {
+            document.getElementById('deposit-goal-id').value = savingsId;
+            document.getElementById('modal-savings-deposit').classList.remove('hidden');
+        }
+
+        function processSavingsDeposit(e) {
+            e.preventDefault();
+            const goalId = document.getElementById('deposit-goal-id').value;
+            const action = document.getElementById('deposit-action').value;
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+
+            const goal = state.savings.find(s => s.id === goalId);
+            if (goal && amount > 0) {
+                if (action === 'ADD') goal.current += amount;
+                else goal.current = Math.max(0, goal.current - amount);
+
+                saveState();
+                closeModal('modal-savings-deposit');
+                document.getElementById('form-savings-deposit').reset();
+                showToast("Ahorro actualizado");
+            }
+        }
+
+        function deleteSavingsGoal(id) {
+            state.savings = state.savings.filter(s => s.id !== id);
+            saveState();
+            showToast("Alcancía eliminada");
+        }
+
+        function renderFixedExpenses() {
+            const list = document.getElementById('fixed-expenses-list');
+            list.innerHTML = '';
+
+            let total = 0, paid = 0, pending = 0;
+
+            state.fixedExpenses.forEach(fx => {
+                total += fx.amount;
+                if (fx.paid) paid += fx.amount;
+                else pending += fx.amount;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/40 transition-colors';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-semibold text-white">${fx.name}</td>
+                    <td class="px-4 py-3 text-xs text-slate-400">Día ${fx.day} de cada mes</td>
+                    <td class="px-4 py-3 font-bold text-slate-200">${formatARS(fx.amount)}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="toggleFixedPaid('${fx.id}')" class="px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                            fx.paid ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                        }">
+                            <i class="fa-solid ${fx.paid ? 'fa-check' : 'fa-clock'}"></i> ${fx.paid ? 'Pagado' : 'Pendiente'}
+                        </button>
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deleteFixedExpense('${fx.id}')" class="text-slate-500 hover:text-rose-400">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                list.appendChild(tr);
+            });
+
+            document.getElementById('fixed-total-ars').innerText = formatARS(total);
+            document.getElementById('fixed-paid-ars').innerText = formatARS(paid);
+            document.getElementById('fixed-pending-ars').innerText = formatARS(pending);
+        }
+
+        function openFixedExpenseModal() {
+            document.getElementById('modal-fixed-expense').classList.remove('hidden');
+        }
+
+        function saveFixedExpense(e) {
+            e.preventDefault();
+            const newFx = {
+                id: 'fx_' + Date.now(),
+                name: document.getElementById('fx-name').value,
+                day: parseInt(document.getElementById('fx-day').value),
+                amount: parseFloat(document.getElementById('fx-amount').value),
+                paid: false
+            };
+
+            state.fixedExpenses.push(newFx);
+            saveState();
+            closeModal('modal-fixed-expense');
+            document.getElementById('form-fixed-expense').reset();
+            showToast("Gasto fijo registrado");
+        }
+
+        function toggleFixedPaid(id) {
+            const fx = state.fixedExpenses.find(f => f.id === id);
+            if (fx) {
+                fx.paid = !fx.paid;
+                saveState();
+            }
+        }
+
+        function deleteFixedExpense(id) {
+            state.fixedExpenses = state.fixedExpenses.filter(f => f.id !== id);
+            saveState();
+            showToast("Gasto fijo eliminado");
+        }
+
+        function renderBudgets() {
+            const grid = document.getElementById('budgets-grid');
+            grid.innerHTML = '';
+
+            state.budgets.forEach(b => {
+                // Calculate total spent in this category for current transactions in selected month
+                let spent = 0;
+                state.transactions.forEach(t => {
+                    const matchesMonth = !selectedMonth || t.date.startsWith(selectedMonth);
+                    if (matchesMonth && t.type === 'GASTO' && t.category === b.category && t.currency === 'ARS') {
+                        spent += t.amount;
+                    }
+                });
+
+                const pct = Math.min(Math.round((spent / b.limit) * 100), 100);
+                const isOver = spent > b.limit;
+
+                const card = document.createElement('div');
+                card.className = `glass-card p-5 rounded-2xl flex flex-col justify-between border-l-4 ${isOver ? 'border-l-rose-500' : 'border-l-teal-500'}`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-bold text-white">${b.category}</h4>
+                            <button onclick="deleteBudget('${b.id}')" class="text-slate-500 hover:text-rose-400 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                        <div class="flex justify-between items-baseline mb-2">
+                            <span class="text-xl font-extrabold ${isOver ? 'text-rose-400' : 'text-teal-400'}">${formatARS(spent)}</span>
+                            <span class="text-xs text-slate-400">Límite: ${formatARS(b.limit)}</span>
+                        </div>
+                        <div class="w-full bg-slate-900 rounded-full h-2 mb-2 overflow-hidden border border-slate-800">
+                            <div class="${isOver ? 'bg-rose-500' : 'bg-teal-400'} h-2 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                        <p class="text-xs ${isOver ? 'text-rose-400 font-bold' : 'text-slate-400'}">
+                            ${isOver ? 'Excedido en ' + formatARS(spent - b.limit) : 'Consumido ' + pct + '%'}
+                        </p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openBudgetModal() {
+            document.getElementById('modal-budget').classList.remove('hidden');
+        }
+
+        function saveCategoryBudget(e) {
+            e.preventDefault();
+            const cat = document.getElementById('bg-category').value;
+            const limit = parseFloat(document.getElementById('bg-limit').value);
+
+            // Replace existing or add new
+            state.budgets = state.budgets.filter(b => b.category !== cat);
+            state.budgets.push({ id: 'b_' + Date.now(), category: cat, limit });
+
+            saveState();
+            closeModal('modal-budget');
+            document.getElementById('form-budget').reset();
+            showToast("Presupuesto configurado");
+        }
+
+        function deleteBudget(id) {
+            state.budgets = state.budgets.filter(b => b.id !== id);
+            saveState();
+            showToast("Presupuesto eliminado");
+        }
+
+        function renderInstallments() {
+            const container = document.getElementById('installments-list');
+            container.innerHTML = '';
+
+            let totalMonthly = 0;
+
+            state.installments.forEach(inst => {
+                totalMonthly += inst.monthly;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-900/40 transition-colors';
+                const isFinished = inst.current >= inst.total;
+
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-semibold text-white">${inst.description}</td>
+                    <td class="px-4 py-3 text-xs text-slate-400">
+                        <span class="bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-lg border border-indigo-500/20">${inst.card}</span>
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-300">
+                        <div class="flex items-center gap-2">
+                            <span>Cuota ${inst.current} de ${inst.total}</span>
+                            <button onclick="incrementInstallment('${inst.id}')" ${isFinished ? 'disabled' : ''} class="text-xs text-emerald-400 hover:underline px-1 bg-slate-800 rounded">
+                                +1 Cuota
+                            </button>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 font-bold text-indigo-400">${formatARS(inst.monthly)}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button onclick="deleteInstallment('${inst.id}')" class="text-slate-500 hover:text-rose-400">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+
+            document.getElementById('total-monthly-installments').innerText = formatARS(totalMonthly);
+        }
+
+        function openInstallmentModal() {
+            document.getElementById('modal-installment').classList.remove('hidden');
+        }
+
+        function saveInstallment(e) {
+            e.preventDefault();
+            const newInst = {
+                id: 'inst_' + Date.now(),
+                description: document.getElementById('inst-description').value,
+                card: document.getElementById('inst-card').value,
+                monthly: parseFloat(document.getElementById('inst-monthly').value),
+                total: parseInt(document.getElementById('inst-total').value),
+                current: parseInt(document.getElementById('inst-current').value) || 1
+            };
+
+            state.installments.push(newInst);
+            saveState();
+            closeModal('modal-installment');
+            document.getElementById('form-installment').reset();
+            showToast("Compra en cuotas guardada");
+        }
+
+        function incrementInstallment(id) {
+            const inst = state.installments.find(i => i.id === id);
+            if (inst && inst.current < inst.total) {
+                inst.current += 1;
+                saveState();
+                showToast(`Avanzado a cuota ${inst.current}/${inst.total}`);
+            }
+        }
+
+        function deleteInstallment(id) {
+            state.installments = state.installments.filter(i => i.id !== id);
+            saveState();
+            showToast("Cuota eliminada");
+        }
+
+        function calcConvert(source) {
+            const usdInput = document.getElementById('calc-usd');
+            const rateInput = document.getElementById('calc-rate');
+            const arsInput = document.getElementById('calc-ars');
+
+            let usd = parseFloat(usdInput.value) || 0;
+            let rate = parseFloat(rateInput.value) || 1;
+            let ars = parseFloat(arsInput.value) || 0;
+
+            if (source === 'USD' || source === 'RATE') {
+                arsInput.value = (usd * rate).toFixed(2);
+            } else if (source === 'ARS') {
+                if (rate > 0) usdInput.value = (ars / rate).toFixed(2);
+            }
+        }
+
+        function renderCharts() {
+            const categoryData = {};
+            let incARS = 0, expARS = 0;
+
+            state.transactions.forEach(t => {
+                const matchesMonth = !selectedMonth || t.date.startsWith(selectedMonth);
+                if (!matchesMonth) return;
+
+                if (t.currency === 'ARS') {
+                    if (t.type === 'GASTO') {
+                        categoryData[t.category] = (categoryData[t.category] || 0) + t.amount;
+                        expARS += t.amount;
+                    } else {
+                        incARS += t.amount;
+                    }
+                }
+            });
+
+            const ctxCat = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChartInstance) categoryChartInstance.destroy();
+
+            const categories = Object.keys(categoryData);
+            const amounts = Object.values(categoryData);
+
+            categoryChartInstance = new Chart(ctxCat, {
+                type: 'doughnut',
+                data: {
+                    labels: categories.length ? categories : ['Sin Gastos'],
+                    datasets: [{
+                        data: amounts.length ? amounts : [1],
+                        backgroundColor: ['#10b981', '#6366f1', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6', '#64748b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8' } } }
+                }
+            });
+
+            const ctxBal = document.getElementById('balanceChart').getContext('2d');
+            if (balanceChartInstance) balanceChartInstance.destroy();
+
+            balanceChartInstance = new Chart(ctxBal, {
+                type: 'bar',
+                data: {
+                    labels: ['Ingresos (ARS)', 'Gastos (ARS)'],
+                    datasets: [{
+                        label: 'Monto Total ($)',
+                        data: [incARS, expARS],
+                        backgroundColor: ['#10b981', '#f43f5e']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function calculate503020() {
+            const income = parseFloat(document.getElementById('rule-income-ars').value) || 0;
+            document.getElementById('rule-50-val').innerText = formatARS(income * 0.50);
+            document.getElementById('rule-30-val').innerText = formatARS(income * 0.30);
+            document.getElementById('rule-20-val').innerText = formatARS(income * 0.20);
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const anchor = document.createElement('a');
+            anchor.setAttribute("href", dataStr);
+            anchor.setAttribute("download", `MiDinero_Respaldo_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            showToast("Copia de seguridad exportada");
+        }
+
+        function importData(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const imported = JSON.parse(evt.target.result);
+                    if (imported && typeof imported === 'object') {
+                        state = imported;
+                        saveState();
+                        showToast("Datos importados correctamente");
+                    }
+                } catch (err) {
+                    showToast("El archivo no es un respaldo válido", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (window.confirm("¿Estás seguro de reiniciar todos los datos? Se borrarán todos los registros.")) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+
+        window.onload = function() {
+            loadState();
+        };
+    </script>
+</body>
+</html>
